@@ -5,6 +5,15 @@ All notable changes to Serial Talker Logger will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-06
+
+### Changed (1.1.0)
+
+- Replaced the Java/Swing (jssc) implementation with a Rust port built on egui/eframe and the serialport crate; the app now ships as a single native binary with no JVM or Maven required.
+- Kept the same feature set: real-time port detection, configurable serial parameters, auto-baud rate negotiation, hex input mode, command history, log search, scroll lock, CSV/JSON export, auto-logging with size-based rotation, and persistent settings.
+- Reused the same configuration file (`~/.serialtalker/config.properties`, key=value), so existing settings carry over from the Java version unchanged.
+- Parity is limited to None/Odd/Even (the serialport crate has no Mark/Space support); Mark and Space settings are still stored but behave as None.
+
 ## [1.0.1] - 2026-01-20
 
 ### Fixed (1.0.1)

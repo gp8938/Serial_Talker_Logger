@@ -1,0 +1,12 @@
+[package]
+name = "serialtalkerlogger"
+version = "1.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = "0.4.45"
+eframe = "0.38.0"
+rfd = "0.18.0"
+# default-features=false drops the libudev system dependency; port enumeration
+# falls back to /sys/class/tty, which covers USB serial adapters (ttyUSB*/ttyACM*).
+serialport = { version = "4.10.1", default-features = false }
