@@ -111,31 +111,40 @@ public class SerialCommunicationManager {
      * @return True if connection was successful
      */
     public boolean connect(String portName, int baudRate, int dataBits, int stopBits, int parity) {
+        SerialPort port = null;
         try {
             logger.info("Opening serial port: {} at {} baud", portName, baudRate);
-            activePort = serialPortFactory.apply(portName);
-            if (activePort.openPort()) {
-                activePort.setParams(baudRate, dataBits, stopBits, parity);
-
-                setupEventListener();
-                activePort.addEventListener(portListener, SerialPort.MASK_RXCHAR);
-
-                bytesSent = 0;
-                bytesReceived = 0;
-                connectionStartTime = System.currentTimeMillis();
-                connected = true;
-
-                logger.info("Successfully connected to port: {}", portName);
-                onConnected.accept(portName);
-                return true;
-            } else {
+            port = serialPortFactory.apply(portName);
+            if (!port.openPort()) {
                 logger.error("Failed to open port: {}", portName);
                 onError.accept("Failed to open port: " + portName);
                 return false;
             }
+            port.setParams(baudRate, dataBits, stopBits, parity);
+
+            setupEventListener();
+            port.addEventListener(portListener, SerialPort.MASK_RXCHAR);
+
+            bytesSent = 0;
+            bytesReceived = 0;
+            connectionStartTime = System.currentTimeMillis();
+            activePort = port;
+            connected = true;
+
+            logger.info("Successfully connected to port: {}", portName);
+            onConnected.accept(portName);
+            return true;
         } catch (SerialPortException ex) {
             logger.error("Error opening port: {}", ex.getMessage(), ex);
             onError.accept("Error opening port: " + ex.getMessage());
+            // Clean up port on failure
+            if (port != null) {
+                try {
+                    port.closePort();
+                } catch (SerialPortException closeEx) {
+                    logger.warn("Failed to close port after connection error: {}", closeEx.getMessage());
+                }
+            }
             return false;
         }
     }
