@@ -21,11 +21,11 @@ public class MessageFormatter {
      * Enumeration of supported message display modes.
      */
     public enum DisplayMode {
-        /** Display as plain ASCII text */
+        /** Display as plain ASCII text. */
         ASCII,
-        /** Display as hexadecimal values */
+        /** Display as hexadecimal values. */
         HEX,
-        /** Display both ASCII and hexadecimal representations */
+        /** Display both ASCII and hexadecimal representations. */
         HEX_AND_ASCII
     }
 

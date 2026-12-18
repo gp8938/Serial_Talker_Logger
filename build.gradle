@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'application'
+    id 'checkstyle'
 }
 
 repositories {
@@ -43,3 +44,9 @@ task copyDependencies(type: Copy) {
 }
 
 assemble.dependsOn copyDependencies
+
+checkstyle {
+    toolVersion = '10.21.0'
+    configFile = file('checkstyle-config.xml')
+    ignoreFailures = false
+}
