@@ -114,7 +114,7 @@ public class Gui extends JFrame {
         // Initialize SerialCommunicationManager with callbacks
         this.commManager = new SerialCommunicationManager(serialPortFactory, 
             dataBits, stopBits, parity);
-        this.commManager.onDataReceived(this::onDataReceived);
+        this.commManager.onDataReceived(this::onDataReceivedWithBytes);
         this.commManager.onError(this::onError);
         this.commManager.onConnected(this::onConnected);
         this.commManager.onDisconnected(this::onDisconnected);
@@ -449,7 +449,11 @@ public class Gui extends JFrame {
     }
 
     private void onDataReceived(String data) {
-        String formatted = messageFormatter.format(data, true) + "\n";
+        onDataReceivedWithBytes(data, data.getBytes());
+    }
+
+    private void onDataReceivedWithBytes(String data, byte[] rawBytes) {
+        String formatted = messageFormatter.format(data, true, rawBytes) + "\n";
         if (scrollLocked) {
             synchronized (bufferedMessages) {
                 bufferedMessages.append(formatted);

@@ -46,9 +46,22 @@ public class MessageFormatter {
      * @return Formatted message with timestamp and display mode conversion
      */
     public String format(String message, boolean isReceived) {
+        return format(message, isReceived, null);
+    }
+
+    /**
+     * Formats a message with timestamp and converts to appropriate display format.
+     * For HEX mode, the rawBytes parameter should be provided to avoid character encoding issues.
+     *
+     * @param message The decoded message string
+     * @param isReceived true if message was received, false if sent
+     * @param rawBytes The original raw bytes (required for accurate HEX display of bytes >= 0x80)
+     * @return Formatted message with timestamp and display mode conversion
+     */
+    public String format(String message, boolean isReceived, byte[] rawBytes) {
         String timestamp = "[" + LocalTime.now().format(TIME_FORMAT) + "]";
         String direction = isReceived ? "RX" : "TX";
-        String formattedMessage = convertToDisplayMode(message);
+        String formattedMessage = convertToDisplayMode(message, rawBytes);
         return timestamp + " " + direction + ": " + formattedMessage;
     }
 
@@ -56,22 +69,47 @@ public class MessageFormatter {
      * Converts message to the current display mode.
      *
      * @param message The message to convert
+     * @param rawBytes The original raw bytes (used for HEX modes)
      * @return Message in current display mode
      */
-    private String convertToDisplayMode(String message) {
+    private String convertToDisplayMode(String message, byte[] rawBytes) {
         return switch (displayMode) {
             case ASCII -> message;
-            case HEX -> stringToHex(message);
-            case HEX_AND_ASCII -> stringToHex(message) + " (" + message + ")";
+            case HEX -> {
+                String hex = bytesToHex(rawBytes);
+                // Fallback to stringToHex if rawBytes not provided
+                yield hex.isEmpty() && message != null ? stringToHex(message) : hex;
+            }
+            case HEX_AND_ASCII -> {
+                String hex = bytesToHex(rawBytes);
+                String hexPart = hex.isEmpty() && message != null ? stringToHex(message) : hex;
+                yield hexPart + " (" + message + ")";
+            }
         };
     }
 
     /**
-     * Converts a string to its hexadecimal representation.
+     * Converts raw bytes to their hexadecimal representation.
      *
-     * @param input The string to convert
+     * @param bytes The bytes to convert
      * @return Hexadecimal representation
      */
+    private String bytesToHex(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            return "";
+        }
+        StringBuilder hex = new StringBuilder();
+        for (byte b : bytes) {
+            hex.append(String.format("%02X ", b & 0xFF));
+        }
+        return hex.toString().trim();
+    }
+
+    /**
+     * @deprecated Use bytesToHex(byte[]) instead. This method incorrectly converts
+     * characters to hex, corrupting bytes >= 0x80 due to UTF-16 encoding.
+     */
+    @Deprecated
     private String stringToHex(String input) {
         if (input == null || input.isEmpty()) {
             return "";

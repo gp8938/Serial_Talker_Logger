@@ -6,6 +6,7 @@ import jssc.SerialPortEventListener;
 import jssc.SerialPortException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -29,6 +30,7 @@ public class SerialCommunicationManager {
     private String lineEnding = "";
 
     private Consumer<String> onDataReceived;
+    private BiConsumer<String, byte[]> onDataReceivedWithBytes;
     private Consumer<String> onError;
     private Consumer<String> onConnected;
     private Consumer<String> onDisconnected;
@@ -45,6 +47,7 @@ public class SerialCommunicationManager {
         this.defaultStopBits = defaultStopBits;
         this.defaultParity = defaultParity;
         this.onDataReceived = str -> {};
+        this.onDataReceivedWithBytes = (str, bytes) -> {};
         this.onError = str -> {};
         this.onConnected = str -> {};
         this.onDisconnected = str -> {};
@@ -66,6 +69,15 @@ public class SerialCommunicationManager {
      */
     public SerialCommunicationManager onDataReceived(Consumer<String> callback) {
         this.onDataReceived = callback;
+        return this;
+    }
+
+    /**
+     * Sets the callback for when data is received with raw bytes.
+     * This is preferred for HEX display mode to avoid character encoding issues.
+     */
+    public SerialCommunicationManager onDataReceived(BiConsumer<String, byte[]> callback) {
+        this.onDataReceivedWithBytes = callback;
         return this;
     }
 
@@ -156,9 +168,13 @@ public class SerialCommunicationManager {
         portListener = (SerialPortEvent event) -> {
             if (event.isRXCHAR() && event.getEventValue() > 0) {
                 try {
-                    String receivedData = activePort.readString(event.getEventValue());
-                    bytesReceived += receivedData.length();
-                    onDataReceived.accept(receivedData);
+                    byte[] receivedBytes = activePort.readBytes(event.getEventValue());
+                    if (receivedBytes != null && receivedBytes.length > 0) {
+                        String receivedData = new String(receivedBytes);
+                        bytesReceived += receivedBytes.length;
+                        onDataReceived.accept(receivedData);
+                        onDataReceivedWithBytes.accept(receivedData, receivedBytes);
+                    }
                 } catch (SerialPortException ex) {
                     onError.accept("Error reading from port: " + ex.getMessage());
                 }
