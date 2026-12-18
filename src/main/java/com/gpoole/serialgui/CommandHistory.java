@@ -21,7 +21,7 @@ import java.util.List;
 public class CommandHistory {
     private final List<String> history;
     private int currentIndex;
-    /** Maximum number of commands to retain in history */
+    /** Maximum number of commands to retain in history. */
     private static final int MAX_HISTORY = 50;
 
     /**
@@ -63,7 +63,7 @@ public class CommandHistory {
         }
         if (currentIndex < 0) {
             currentIndex = history.size() - 1;
-        } else if (currentIndex > 0) {
+        } else if (currentIndex >= 0) {
             currentIndex--;
         }
         return currentIndex >= 0 && currentIndex < history.size()

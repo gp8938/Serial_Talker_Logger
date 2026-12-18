@@ -5,11 +5,36 @@ import jssc.SerialPortList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.swing.*;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultHighlighter;
 import javax.swing.text.Highlighter;
-import java.awt.*;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
@@ -215,10 +240,10 @@ public class Gui extends JFrame {
         inputPanel.add(commandPanel, BorderLayout.CENTER);
         
         // Add keyboard shortcuts
-        messageInput.addKeyListener(new java.awt.event.KeyAdapter() {
+        messageInput.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(java.awt.event.KeyEvent e) {
-                if (e.isControlDown() && e.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+                if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_ENTER) {
                     String message = messageInput.getText();
                     sendSerialMessage(message);
                     if (!message.trim().isEmpty()) {
@@ -227,12 +252,12 @@ public class Gui extends JFrame {
                     messageInput.setText("");
                     commandHistory.reset();
                     e.consume();
-                } else if (e.getKeyCode() == java.awt.event.KeyEvent.VK_UP) {
+                } else if (e.getKeyCode() == KeyEvent.VK_UP) {
                     String previous = commandHistory.getPrevious();
                     messageInput.setText(previous);
                     messageInput.setCaretPosition(previous.length());
                     e.consume();
-                } else if (e.getKeyCode() == java.awt.event.KeyEvent.VK_DOWN) {
+                } else if (e.getKeyCode() == KeyEvent.VK_DOWN) {
                     String next = commandHistory.getNext();
                     messageInput.setText(next);
                     messageInput.setCaretPosition(next.length());
@@ -241,16 +266,16 @@ public class Gui extends JFrame {
             }
         });
         
-        outputArea.addKeyListener(new java.awt.event.KeyAdapter() {
+        outputArea.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(java.awt.event.KeyEvent e) {
-                if (e.isControlDown() && e.getKeyCode() == java.awt.event.KeyEvent.VK_L) {
+                if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_L) {
                     outputArea.setText("");
                     e.consume();
-                } else if (e.isControlDown() && e.getKeyCode() == java.awt.event.KeyEvent.VK_S) {
+                } else if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_S) {
                     saveOutputToFile();
                     e.consume();
-                } else if (e.isControlDown() && e.getKeyCode() == java.awt.event.KeyEvent.VK_F) {
+                } else if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_F) {
                     openSearchDialog();
                     e.consume();
                 }
@@ -562,13 +587,13 @@ public class Gui extends JFrame {
             }
         };
         
-        searchField.addKeyListener(new java.awt.event.KeyAdapter() {
+        searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(java.awt.event.KeyEvent e) {
-                if (e.getKeyCode() == java.awt.event.KeyEvent.VK_ENTER) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER) {
                     currentIndex[0] = 0;
                     performSearch.run();
-                } else if (e.getKeyCode() == java.awt.event.KeyEvent.VK_ESCAPE) {
+                } else if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
                     JOptionPane.getRootFrame().dispose();
                 }
             }

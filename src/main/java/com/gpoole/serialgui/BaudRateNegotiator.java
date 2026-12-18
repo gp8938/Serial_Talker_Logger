@@ -14,7 +14,7 @@ import jssc.SerialPortException;
  * 14400, 28800, 4800, 2400, 1200
  */
 public class BaudRateNegotiator {
-    /** Common baud rates to try, in order of frequency */
+    /** Common baud rates to try, in order of frequency. */
     private static final int[] COMMON_BAUD_RATES = {
         9600, 115200, 19200, 38400, 57600,
         14400, 28800, 4800, 2400, 1200
