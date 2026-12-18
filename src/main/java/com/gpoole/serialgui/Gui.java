@@ -680,27 +680,30 @@ public class Gui extends JFrame {
             try {
                 String text = outputArea.getText();
                 String[] lines = text.split("\n");
-                
+
                 StringBuilder csv = new StringBuilder();
                 csv.append("Timestamp,Source,Message\n");
-                
+
                 for (String line : lines) {
                     // Parse [HH:mm:ss.SSS] TX/RX: Message format
                     if (line.startsWith("[")) {
                         int closeIndex = line.indexOf("]");
+                        if (closeIndex <= 1) continue; // No timestamp or empty timestamp
                         String timestamp = line.substring(1, closeIndex);
+                        if (closeIndex + 2 >= line.length()) continue; // No rest after timestamp
                         String rest = line.substring(closeIndex + 2);
-                        
+
                         int colonIndex = rest.indexOf(":");
+                        if (colonIndex < 0) continue; // No source/message separator
                         String source = rest.substring(0, colonIndex).trim();
                         String message = rest.substring(colonIndex + 1).trim();
-                        
+
                         csv.append("\"").append(timestamp).append("\",");
                         csv.append("\"").append(source).append("\",");
                         csv.append("\"").append(message).append("\"\n");
                     }
                 }
-                
+
                 Files.writeString(Path.of(fileChooser.getSelectedFile().getPath()), csv.toString());
                 logger.info("Exported data to CSV: {}", fileChooser.getSelectedFile().getPath());
             } catch (IOException ex) {
@@ -717,25 +720,28 @@ public class Gui extends JFrame {
             try {
                 String text = outputArea.getText();
                 String[] lines = text.split("\n");
-                
+
                 StringBuilder json = new StringBuilder();
                 json.append("{\n  \"messages\": [\n");
-                
+
                 boolean first = true;
                 for (String line : lines) {
                     // Parse [HH:mm:ss.SSS] TX/RX: Message format
                     if (line.startsWith("[")) {
-                        if (!first) json.append(",\n");
-                        first = false;
-                        
                         int closeIndex = line.indexOf("]");
+                        if (closeIndex <= 1) continue; // No timestamp or empty timestamp
                         String timestamp = line.substring(1, closeIndex);
+                        if (closeIndex + 2 >= line.length()) continue; // No rest after timestamp
                         String rest = line.substring(closeIndex + 2);
-                        
+
                         int colonIndex = rest.indexOf(":");
+                        if (colonIndex < 0) continue; // No source/message separator
                         String source = rest.substring(0, colonIndex).trim();
                         String message = rest.substring(colonIndex + 1).trim();
-                        
+
+                        if (!first) json.append(",\n");
+                        first = false;
+
                         json.append("    {\n");
                         json.append("      \"timestamp\": \"").append(escapeJson(timestamp)).append("\",\n");
                         json.append("      \"source\": \"").append(escapeJson(source)).append("\",\n");
@@ -743,7 +749,7 @@ public class Gui extends JFrame {
                         json.append("    }");
                     }
                 }
-                
+
                 json.append("\n  ]\n}\n");
                 Files.writeString(Path.of(fileChooser.getSelectedFile().getPath()), json.toString());
                 logger.info("Exported data to JSON: {}", fileChooser.getSelectedFile().getPath());
