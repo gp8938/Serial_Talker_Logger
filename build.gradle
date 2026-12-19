@@ -46,7 +46,22 @@ task copyDependencies(type: Copy) {
 assemble.dependsOn copyDependencies
 
 checkstyle {
-    toolVersion = '10.21.0'
+    toolVersion = '10.26.1'
     configFile = file('checkstyle-config.xml')
     ignoreFailures = false
+}
+
+// Checkstyle's own tool dependencies (Saxon -> xmlresolver -> httpclient5, doxia ->
+// plexus-utils) pin old transitive versions that Dependabot flags as vulnerable.
+// They are build-time only; force the patched versions on the checkstyle classpath
+// so the alerts clear without waiting for upstream Checkstyle to bump them.
+configurations.checkstyle {
+    resolutionStrategy.force(
+        'com.google.guava:guava:33.7.2-jre',
+        'org.apache.httpcomponents.client5:httpclient5:5.6.3',
+        'org.apache.httpcomponents.core5:httpcore5:5.4.3',
+        'org.apache.httpcomponents.core5:httpcore5-h2:5.4.3',
+        'org.codehaus.plexus:plexus-utils:3.6.1',
+        'org.apache.commons:commons-lang3:3.18.0'
+    )
 }
