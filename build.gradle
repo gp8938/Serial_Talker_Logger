@@ -10,8 +10,8 @@ repositories {
 
 dependencies {
     implementation 'org.scream3r:jssc:2.8.0'
-    implementation 'org.slf4j:slf4j-api:2.0.17'
-    runtimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+    implementation 'org.slf4j:slf4j-api:2.0.20'
+    runtimeOnly 'org.slf4j:slf4j-simple:2.0.20'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.0'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.0'
 }
@@ -57,11 +57,11 @@ checkstyle {
 // so the alerts clear without waiting for upstream Checkstyle to bump them.
 configurations.checkstyle {
     resolutionStrategy.force(
-        'com.google.guava:guava:33.7.2-jre',
-        'org.apache.httpcomponents.client5:httpclient5:5.6.3',
-        'org.apache.httpcomponents.core5:httpcore5:5.4.3',
-        'org.apache.httpcomponents.core5:httpcore5-h2:5.4.3',
+        'com.google.guava:guava:33.8.0-jre',
+        'org.apache.httpcomponents.client5:httpclient5:5.6.6',
+        'org.apache.httpcomponents.core5:httpcore5:5.5.1',
+        'org.apache.httpcomponents.core5:httpcore5-h2:5.5.1',
         'org.codehaus.plexus:plexus-utils:3.6.1',
-        'org.apache.commons:commons-lang3:3.18.0'
+        'org.apache.commons:commons-lang3:3.22.0'
     )
 }
